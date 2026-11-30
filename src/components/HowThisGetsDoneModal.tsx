@@ -44,7 +44,7 @@ export const HowThisGetsDoneModal: React.FC<HowThisGetsDoneModalProps> = ({
       stepNumber: 1,
       title: 'Public Problem & Civic Grievance',
       simpleTitle: 'The Problem Exists',
-      actor: 'The Sovereign Citizens & Residents',
+      actor: 'Residents and community members',
       badge: 'Public Need',
       summary: '46.8% of renters are cost-burdened; census data reveals acute shortages for households below 30% AMI.',
       simpleText: 'People in the community struggle to afford rent, and government data confirms this is a widespread condition.',

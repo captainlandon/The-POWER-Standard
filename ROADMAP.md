@@ -11,22 +11,11 @@ POWER should make it easier for people to understand public problems, identify w
 The core accountability chain is:
 
 ```text
-Problem
-  ↓
-Authority / Institution
-  ↓
-Public Actor
-  ↓
-Plan / Commitment
-  ↓
-Resources
-  ↓
-Implementation
-  ↓
-Outcome
-  ↓
-Evidence
+Problem → Authority → Public actor → Commitment → Resources → Implementation → Outcomes → Participation
+└──────────────────── Evidence and correction apply to every link ────────────────────┘
 ```
+
+Evidence is not a final step. Every link cites its sources, states what those sources do and do not establish, and can be challenged.
 
 ## Phase 1 — Foundation and methodological integrity
 
@@ -212,7 +201,7 @@ Potential workstreams include:
 - ethics-signal research with strict evidentiary safeguards;
 - public APIs and machine-readable civic records;
 - research interfaces;
-- certification or conformance mechanisms for POWER-standard records;
+- record conformance checks for POWER-standard records (these apply to records only, never to people or offices, and are distinct from the Participation Mark);
 - expanded **Flourishing Outcomes** research;
 - multi-jurisdiction support;
 - multilingual interfaces.

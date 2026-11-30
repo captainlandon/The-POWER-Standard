@@ -360,7 +360,7 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Col 4: Sovereign Citizen Audits */}
+            {/* Col 4: Resident audits */}
             <div className="space-y-3">
               <h4 className="font-mono font-bold uppercase text-[#FAF7F0] text-[11px] tracking-wider flex items-center gap-1">
                 <span className="text-[#B38A3E]">★</span>
