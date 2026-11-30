@@ -103,7 +103,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenEvidence }
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 animate-in fade-in duration-150">
           {/* Turn-of-the-Century Broadside Masthead */}
           <BroadsideMasthead
-            eyebrow="A PUBLIC CHARTER FOR THE SOVEREIGN CITIZENS OF THE AMERICAN REPUBLIC"
+            eyebrow="A PUBLIC CHARTER FOR THE RESIDENTS AND CITIZENS OF THE AMERICAN REPUBLIC"
             title="The POWER Standard"
             subhead="A Constitutional Exposition on Public Office, Work, Evidence, and Results: Dedicated to the Principle that Popular Government Without Popular Information is but a Prologue to Farce or Tragedy."
             volNumber="FOUNDATIONAL COVENANT · ANNO DOMINI MMXXVI"
@@ -336,7 +336,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenEvidence }
           <BroadsideMasthead
             eyebrow="OPERATIONAL CIVIC WORKBENCH · STRUCTURED MUNICIPAL & CONSTITUTIONAL LEDGER"
             title="The POWER Apparatus"
-            subhead="The Working Instrument for Sovereign Citizens, Legislative Counsel, Public Auditors, and Investigative Press."
+            subhead="A working instrument for residents, legislative staff, public auditors and journalists."
             volNumber="INSTRUMENT STATUS: PROTOTYPE & INSPECTABLE"
             dateStr="DEMONSTRATION JURISDICTION: WASHINGTON, DC"
           />
@@ -398,10 +398,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenEvidence }
           <section className="bg-white p-6 rounded-2xl border-2 border-stone-200 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-stone-200 pb-2">
               <span className="text-xs font-mono font-bold text-[#0A1D3B] uppercase tracking-wider">
-                The 7-Stage Chain of Self-Governance
+                The POWER accountability chain
               </span>
               <span className="text-[11px] font-mono text-[#596273]">
-                Click Any Node to Open Specific Instrument
+                Eight links, with evidence under every one
               </span>
             </div>
             <AccountabilityChain />

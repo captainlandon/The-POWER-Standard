@@ -341,8 +341,9 @@ export const PlanBuilderView: React.FC<PlanBuilderViewProps> = ({ onNavigate }) 
                 <label className="block font-semibold text-slate-700 mb-1">Participation Status <span className="text-slate-400 font-normal">(Business Plan v2.0 Standard)</span></label>
                 <select value={formData.participationStatus} onChange={e => setFormData({ ...formData, participationStatus: e.target.value as ParticipationStatus })} className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-slate-900 font-mono text-xs focus:ring-1 focus:ring-slate-900 focus:outline-hidden">
                   <option value="Candidate-Submitted">Candidate-Submitted (Direct Author Submission)</option>
-                  <option value="Office-Verified">Office-Verified (Confirmed by Incumbent Staff)</option>
-                  <option value="POWER-Compiled">POWER-Compiled (Assembled from Public Records by Research Team)</option>
+                  <option value="Office-Attested">Office-Attested (Office confirmed this representation)</option>
+                  <option value="POWER-Compiled">POWER-Compiled (Assembled from public records; no adverse inference)</option>
+                  <option value="Disputed">Disputed (Actor disputes this representation)</option>
                 </select>
               </div>
               <div>

@@ -24,24 +24,46 @@ POWER is being built to organize those pieces into a transparent, source-linked 
 ## The core accountability chain
 
 ```text
-Problem
-  ↓
-Authority / Institution
-  ↓
-Public Actor
-  ↓
-Plan / Commitment
-  ↓
-Resources
-  ↓
-Implementation
-  ↓
-Outcome
-  ↓
-Evidence
+Problem → Authority → Public actor → Commitment → Resources → Implementation → Outcomes → Participation
+└──────────────────── Evidence and correction apply to every link ────────────────────┘
 ```
 
+Evidence is not a final step. Every link cites its sources, states what those sources do and do not establish, and can be challenged.
+
 The goal is not to tell users what political conclusion to reach. The goal is to make the underlying record easier to inspect, understand, compare, and challenge.
+
+## After an election: participation and nonparticipation
+
+Election day does not end the record. A campaign plan stays citeable. After certification, a proposed mandate links that plan to the office and term the winner now holds.
+
+- **If the official opts in**, they can confirm, amend or dispute the record. Their record is labeled **Attested**.
+- **If the official does not opt in**, POWER compiles a clearly attributed account from public evidence: budgets, bills and votes, hearings, agency reports, journalism and outcome data. That record is labeled **POWER-compiled**.
+
+Both paths follow the same evidence rules and the same challenge process. Silence carries no adverse inference. Candidates who do not take office keep their plans in campaign history.
+
+| Status | Meaning |
+| --- | --- |
+| Submitted | The candidate or office provided the text directly |
+| Attested | The office confirmed POWER's representation. This is not a POWER verification of the office's claims |
+| POWER-compiled | Assembled from public evidence with clear attribution |
+| Disputed | The actor disputes POWER's representation |
+
+### The Participation Mark (proposed)
+
+The Participation Mark signals that a public actor has voluntarily opted into POWER and shares information through it. It conveys participation only. It is **not** an endorsement, a ranking or a certification of truthfulness or performance. Officials who do not take part receive no badge, positive or negative, and their records are documented from public evidence under the same rules.
+
+**Participation is voluntary. The expectation of accountability is not.**
+
+## Related instruments
+
+POWER is one of four distinct, interoperable instruments developed under the Tao Institute for Actualization:
+
+- **Panoptica** examines how institutions exercise power.
+- **Prism** supports structured public deliberation with evidence.
+- **POWER** tracks what public institutions commit to and what follows.
+- **Compass** is the civilian intelligence instrument. It helps people interpret the issues that affect them from their own perspective, with privacy as a design priority.
+
+Canonical terms for all POWER surfaces are maintained in [docs/VOCABULARY.md](./docs/VOCABULARY.md).
 
 ## Core principles
 

@@ -12,7 +12,7 @@ const lensCopy = {
     text: 'See how one documented housing commitment moves from a stated goal through authority, resources, implementation, and dated results.',
   },
   evidence: {
-    eyebrow: 'Verified Evidence Case',
+    eyebrow: 'Sourced Reference Case',
     text: 'Inspect 14 official sources with explicit boundaries for what each document establishes and what it cannot prove.',
   },
   mandate: {
@@ -45,7 +45,7 @@ export const VerifiedCaseCallout: React.FC<VerifiedCaseCalloutProps> = ({ onNavi
           onClick={() => onNavigate('case-dc-housing')}
           className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#FAF7F0] text-[#0A1D3B] hover:bg-white rounded-lg text-xs font-bold border border-[#B38A3E] shrink-0 focus:outline-hidden focus:ring-2 focus:ring-[#E6C36A]"
         >
-          Open verified case
+          Open reference case
           <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
