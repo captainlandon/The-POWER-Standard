@@ -12,7 +12,7 @@ POWER tracks what public institutions commit to and what follows. The Source Spe
 2. **Describe, never rate.** Outlets carry a category, a funding type and a factual funding or ownership note. There is no trust score, bias score, ranking or grade. The code rejects any such field (`RATING_FIELD:*`).
 3. **Label funding that can shape framing.** State-funded outlets (for example Al Jazeera, funded by Qatar, and Deutsche Welle) must carry a funding note or validation fails.
 4. **Report gaps.** All nine categories always appear. A category with no collected coverage is shown as a gap, never hidden.
-5. **Reported is not established.** A claim found in coverage is marked "Reported, not established". Claims raised by only one category are surfaced so readers can see what others left out. Establishing a claim still requires the evidence workflow (`src/lib/evidenceDraft.mjs`) and human review.
+5. **Reported is not established.** A claim found only in news or stakeholder coverage is marked "Reported, not established". A claim also found in a linked primary record is marked "In the primary record". Claims raised by only one category are surfaced so readers can see what others left out. Establishing a claim still requires the evidence workflow (`src/lib/evidenceDraft.mjs`) and human review.
 6. **No automated collection.** The module never fetches URLs or calls a model. People collect, date and link coverage. AI may later help draft summaries, which are labelled and reviewed under the same rules as evidence drafts.
 
 ## Categories

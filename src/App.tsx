@@ -30,6 +30,19 @@ import { PowerLearnView } from './views/PowerLearnView';
 import { PublicCaseView } from './views/PublicCaseView';
 
 import { EVIDENCE_STORE, INITIAL_CORRECTIONS } from './data/mockData';
+// @ts-ignore -- plain ESM modules shared with node:test
+import { resolveEvidence } from './lib/evidenceLookup.mjs';
+// @ts-ignore -- plain ESM modules shared with node:test
+import { parseRoute, formatRoute } from './lib/routes.mjs';
+import { BAAJA_CASE_SOURCES } from './data/cases/baajaCase';
+import { BaajaCaseView } from './views/BaajaCaseView';
+
+const KNOWN_VIEWS = new Set([
+  'home', 'problems', 'problem-detail', 'institutions', 'institution-detail', 'people', 'actor-detail',
+  'commitments', 'commitment-detail', 'evidence', 'compare', 'methodology', 'atlas-preview',
+  'dashboard-preview', 'ethics', 'flourishing', 'mandate-ledger', 'plan-builder', 'power-learn',
+  'research-api', 'civic-wire', 'case-dc-housing', 'case-baaja',
+]);
 import { DC_HOUSING_CASE_SOURCES } from './data/cases';
 import { EvidenceItem, CorrectionSubmission, FeedbackSubmission } from './types/power';
 import { ShieldCheck, Scale, BookOpen, ExternalLink, ArrowRight } from 'lucide-react';
@@ -44,6 +57,7 @@ export default function App() {
   // Global modals & drawers
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isEvidenceDrawerOpen, setIsEvidenceDrawerOpen] = useState(false);
+  const [missingEvidenceId, setMissingEvidenceId] = useState<string | null>(null);
   const [activeEvidence, setActiveEvidence] = useState<EvidenceItem | null>(null);
 
   const [isCorrectionModalOpen, setIsCorrectionModalOpen] = useState(false);
@@ -76,8 +90,7 @@ export default function App() {
   }, []);
 
   // Scroll to top on view change
-  const handleNavigate = (view: string, id?: string) => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const applyRoute = (view: string, id?: string) => {
     if (id) {
       if (view === 'problem-detail') setSelectedProblemId(id);
       if (view === 'institution-detail') setSelectedInstitutionId(id);
@@ -87,8 +100,38 @@ export default function App() {
     setCurrentView(view);
   };
 
+  const handleNavigate = (view: string, id?: string) => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    applyRoute(view, id);
+    const next = formatRoute(view, id);
+    if (window.location.hash !== next) window.history.pushState(null, '', next);
+  };
+
+  // Shareable links: read the route from the URL on load and on back/forward.
+  useEffect(() => {
+    const sync = () => {
+      const route = parseRoute(window.location.hash, KNOWN_VIEWS);
+      applyRoute(route.view, route.id);
+    };
+    sync();
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
+    };
+  }, []);
+
   const handleOpenEvidence = (evidenceId: string) => {
-    const found = [...DC_HOUSING_CASE_SOURCES, ...EVIDENCE_STORE].find(e => e.id === evidenceId) || EVIDENCE_STORE[0];
+    const found = resolveEvidence(evidenceId, DC_HOUSING_CASE_SOURCES, BAAJA_CASE_SOURCES, EVIDENCE_STORE);
+    if (!found) {
+      // Never substitute a different record: show an explicit unavailable state instead.
+      setActiveEvidence(null);
+      setIsEvidenceDrawerOpen(false);
+      setMissingEvidenceId(evidenceId);
+      return;
+    }
+    setMissingEvidenceId(null);
     setActiveEvidence(found);
     setIsEvidenceDrawerOpen(true);
   };
@@ -280,6 +323,13 @@ export default function App() {
           />
         )}
 
+        {currentView === 'case-baaja' && (
+          <BaajaCaseView
+            onNavigate={handleNavigate}
+            onOpenEvidence={handleOpenEvidence}
+          />
+        )}
+
         {currentView === 'case-dc-housing' && (
           <PublicCaseView
             onNavigate={handleNavigate}
@@ -397,6 +447,22 @@ export default function App() {
       </footer>
 
       {/* Global Interactive Drawers and Modals */}
+      {missingEvidenceId && (
+        <div role="alertdialog" aria-labelledby="evidence-missing-title" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+          <div className="bg-white rounded-xl border border-amber-300 max-w-md w-full p-6 space-y-3 shadow-xl">
+            <h2 id="evidence-missing-title" className="font-serif text-lg font-bold text-slate-900">Evidence record unavailable</h2>
+            <p className="text-sm text-slate-700">
+              No evidence record matches <code className="font-mono text-xs bg-slate-100 px-1 rounded">{missingEvidenceId}</code>. POWER does not show a different source in its place.
+              Please report this so the link can be fixed.
+            </p>
+            <div className="flex gap-2 justify-end">
+              <button type="button" onClick={() => { const id = missingEvidenceId; setMissingEvidenceId(null); handleOpenCorrection('Missing evidence record', id, 'Evidence'); }} className="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-300 hover:bg-slate-50">Report it</button>
+              <button type="button" onClick={() => setMissingEvidenceId(null)} className="px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <EvidenceDrawer
         isOpen={isEvidenceDrawerOpen}
         evidence={activeEvidence}

@@ -43,8 +43,9 @@ test('claims are marked as reported, and single-category claims are surfaced', (
   const shared = map.claims.find((c) => c.claim === 'Vote held');
   const single = map.claims.find((c) => c.claim === 'Costs will rise');
   assert.equal(shared.raisedByOneCategoryOnly, false);
+  assert.equal(shared.status, 'In the primary record');
   assert.equal(single.raisedByOneCategoryOnly, true);
-  assert.ok(map.claims.every((c) => c.status === 'Reported, not established'));
+  assert.equal(single.status, 'Reported, not established');
 });
 
 test('undated, insecure or unknown-outlet coverage is rejected, not silently kept', () => {
@@ -52,4 +53,10 @@ test('undated, insecure or unknown-outlet coverage is rejected, not silently kep
     item('rec', { date: 'soon' }), item('rec', { url: 'http://example.org' }), item('nobody'),
   ] });
   assert.equal(map.rejected.length, 3);
+});
+
+test('primary-record-only claims are anchored, not flagged as one-sided', () => {
+  const map = buildCoverageMap({ issue, outlets, coverage: [item('rec', { claims: ['Vote held'] })] });
+  assert.equal(map.claims[0].raisedByOneCategoryOnly, false);
+  assert.equal(map.claims[0].status, 'In the primary record');
 });

@@ -78,12 +78,17 @@ export function buildCoverageMap({ issue, outlets, coverage }) {
     if (!claimCategories.has(key)) claimCategories.set(key, { claim: claim.trim(), categories: new Set() });
     claimCategories.get(key).categories.add(i.outlet.category);
   }
-  const claims = [...claimCategories.values()].map((c) => ({
-    claim: c.claim,
-    categories: [...c.categories],
-    raisedByOneCategoryOnly: c.categories.size === 1,
-    status: 'Reported, not established', // a claim appearing in coverage proves only that it was reported
-  }));
+  const claims = [...claimCategories.values()].map((c) => {
+    const inPrimary = c.categories.has('primary-record');
+    return {
+      claim: c.claim,
+      categories: [...c.categories],
+      // Only news and stakeholder coverage can "leave something out"; the primary record is the anchor.
+      raisedByOneCategoryOnly: !inPrimary && c.categories.size === 1,
+      // A claim found in a linked primary record is anchored there; anything else proves only that it was reported.
+      status: inPrimary ? 'In the primary record' : 'Reported, not established',
+    };
+  });
 
   const hasPrimary = !categories.find((c) => c.id === 'primary-record').gap;
   return {
