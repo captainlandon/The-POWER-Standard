@@ -28,18 +28,49 @@ import { CivicWireAndPartiesView } from './views/CivicWireAndPartiesView';
 import { ResearchApiView } from './views/ResearchApiView';
 import { PowerLearnView } from './views/PowerLearnView';
 import { PublicCaseView } from './views/PublicCaseView';
+import { NotFoundView } from './views/NotFoundView';
+import { RecordPermalinkBar } from './components/RecordPermalinkBar';
+import { pathToRoute, routeToPath, documentTitle, type Route, type ViewName } from './lib/routes';
+import { VIEW_TO_RECORD_TYPE, findRecord, recordExists } from './lib/records';
+import { loadLocalCorrections, submitCorrection } from './lib/correctionsClient';
 
 import { EVIDENCE_STORE, INITIAL_CORRECTIONS } from './data/mockData';
 import { DC_HOUSING_CASE_SOURCES } from './data/cases';
 import { EvidenceItem, CorrectionSubmission, FeedbackSubmission } from './types/power';
 import { ShieldCheck, Scale, BookOpen, ExternalLink, ArrowRight } from 'lucide-react';
 
+const DEFAULT_IDS = {
+  'problem-detail': 'housing-affordability',
+  'institution-detail': 'dc-council',
+  'actor-detail': 'muriel-bowser',
+  'commitment-detail': 'comm-housing-36k',
+} as const;
+
+/** Resolve a parsed URL route, rejecting record ids that do not exist. */
+function resolveRoute(route: Route): Route {
+  const type = VIEW_TO_RECORD_TYPE[route.view];
+  if (type && route.id && !recordExists(type, route.id)) return { view: 'not-found' };
+  return route;
+}
+
+function initialRoute(): Route {
+  if (typeof window === 'undefined') return { view: 'home' };
+  return resolveRoute(pathToRoute(window.location.pathname));
+}
+
 export default function App() {
-  const [currentView, setCurrentView] = useState<string>('home');
-  const [selectedProblemId, setSelectedProblemId] = useState<string>('housing-affordability');
-  const [selectedInstitutionId, setSelectedInstitutionId] = useState<string>('dc-council');
-  const [selectedActorId, setSelectedActorId] = useState<string>('muriel-bowser');
-  const [selectedCommitmentId, setSelectedCommitmentId] = useState<string>('comm-housing-36k');
+  const startRoute = initialRoute();
+  const startId = (view: keyof typeof DEFAULT_IDS) =>
+    startRoute.view === view && startRoute.id ? startRoute.id : DEFAULT_IDS[view];
+
+  const [currentView, setCurrentView] = useState<string>(startRoute.view);
+  const [selectedProblemId, setSelectedProblemId] = useState<string>(startId('problem-detail'));
+  const [selectedInstitutionId, setSelectedInstitutionId] = useState<string>(startId('institution-detail'));
+  const [selectedActorId, setSelectedActorId] = useState<string>(startId('actor-detail'));
+  const [selectedCommitmentId, setSelectedCommitmentId] = useState<string>(startId('commitment-detail'));
+  const [routedEvidenceId, setRoutedEvidenceId] = useState<string | undefined>(
+    startRoute.view === 'evidence' ? startRoute.id : undefined,
+  );
 
   // Global modals & drawers
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -60,7 +91,10 @@ export default function App() {
   });
 
   // Dynamic user submissions
-  const [correctionsList, setCorrectionsList] = useState<CorrectionSubmission[]>(INITIAL_CORRECTIONS);
+  const [correctionsList, setCorrectionsList] = useState<CorrectionSubmission[]>(() => [
+    ...loadLocalCorrections(),
+    ...INITIAL_CORRECTIONS,
+  ]);
   const [feedbackList, setFeedbackList] = useState<FeedbackSubmission[]>([]);
 
   // Keyboard shortcut: Cmd/Ctrl + K for search
@@ -75,23 +109,62 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Scroll to top on view change
-  const handleNavigate = (view: string, id?: string) => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const idForView = (view: string): string | undefined => {
+    if (view === 'problem-detail') return selectedProblemId;
+    if (view === 'institution-detail') return selectedInstitutionId;
+    if (view === 'actor-detail') return selectedActorId;
+    if (view === 'commitment-detail') return selectedCommitmentId;
+    return undefined;
+  };
+
+  /** Apply a route to state without touching browser history. */
+  const applyRoute = (route: Route) => {
+    const { view, id } = route;
     if (id) {
       if (view === 'problem-detail') setSelectedProblemId(id);
       if (view === 'institution-detail') setSelectedInstitutionId(id);
       if (view === 'actor-detail') setSelectedActorId(id);
       if (view === 'commitment-detail') setSelectedCommitmentId(id);
     }
+    setRoutedEvidenceId(view === 'evidence' ? id : undefined);
     setCurrentView(view);
   };
+
+  // Every navigation updates the URL so each view and record has a permanent, shareable address.
+  const handleNavigate = (view: string, id?: string) => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const target = resolveRoute({ view: view as ViewName, id: id ?? idForView(view) });
+    applyRoute(target);
+    const path = target.view === 'not-found' ? window.location.pathname : routeToPath(target.view, target.id);
+    if (path !== window.location.pathname) window.history.pushState({}, '', path);
+  };
+
+  // Back/forward buttons.
+  useEffect(() => {
+    const onPop = () => applyRoute(resolveRoute(pathToRoute(window.location.pathname)));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
 
   const handleOpenEvidence = (evidenceId: string) => {
     const found = [...DC_HOUSING_CASE_SOURCES, ...EVIDENCE_STORE].find(e => e.id === evidenceId) || EVIDENCE_STORE[0];
     setActiveEvidence(found);
     setIsEvidenceDrawerOpen(true);
   };
+
+  // Inbound /evidence/:id links open that evidence record.
+  useEffect(() => {
+    if (routedEvidenceId) handleOpenEvidence(routedEvidenceId);
+  }, [routedEvidenceId]);
+
+  // The record shown on this page, if any — drives the permalink bar and the document title.
+  const recordType = VIEW_TO_RECORD_TYPE[currentView as ViewName];
+  const recordIdForPage = currentView === 'evidence' ? routedEvidenceId : idForView(currentView);
+  const pageRecord = recordType && recordIdForPage ? findRecord(recordType, recordIdForPage) : undefined;
+
+  useEffect(() => {
+    document.title = documentTitle(currentView as ViewName, pageRecord?.title);
+  }, [currentView, pageRecord?.title]);
 
   const handleOpenCorrection = (recordTitle = '', recordId = '', recordType: CorrectionSubmission['recordType'] = 'Commitment') => {
     setCorrectionTarget({ title: recordTitle, id: recordId, type: recordType });
@@ -105,6 +178,12 @@ export default function App() {
 
   const handleCorrectionSubmit = (newCorr: CorrectionSubmission) => {
     setCorrectionsList(prev => [newCorr, ...prev]);
+    // Persist to the server review queue (and locally, so it survives reloads even offline).
+    void submitCorrection(newCorr).then((saved) => {
+      if (saved && saved.id !== newCorr.id) {
+        setCorrectionsList(prev => prev.map(c => (c.id === newCorr.id ? { ...c, id: saved.id } : c)));
+      }
+    });
   };
 
   const handleFeedbackSubmit = (newFeedback: FeedbackSubmission) => {
@@ -125,8 +204,10 @@ export default function App() {
         pendingCorrectionsCount={correctionsList.filter(c => c.status === 'Pending review').length}
       />
 
+      {pageRecord && <RecordPermalinkBar record={pageRecord} />}
+
       {/* View Content */}
-      <main className="flex-1">
+      <main className="flex-1" id="main">
         {currentView === 'home' && (
           <HomeView
             onNavigate={handleNavigate}
@@ -285,6 +366,10 @@ export default function App() {
             onNavigate={handleNavigate}
             onOpenEvidence={handleOpenEvidence}
           />
+        )}
+
+        {currentView === 'not-found' && (
+          <NotFoundView onNavigate={handleNavigate} />
         )}
       </main>
 

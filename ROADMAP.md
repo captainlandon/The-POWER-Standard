@@ -23,9 +23,11 @@ Resources
   ↓
 Implementation
   ↓
-Outcome
+Outcomes
   ↓
-Evidence
+Participation
+
+══ Evidence & correction layer: under every link ══
 ```
 
 ## Phase 1 — Foundation and methodological integrity

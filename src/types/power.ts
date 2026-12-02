@@ -460,3 +460,61 @@ export interface FeedbackSubmission {
   uploadedDocumentTitle?: string;
   verificationBadge: 'Community Submitted' | 'Pending Citation Check';
 }
+
+/* =========================================================================
+   Participation Ledger (8th link of the accountability chain)
+   Groundwork types: records public-input opportunities, what the public
+   submitted, how the institution responded, and whether the decision changed.
+   ========================================================================= */
+
+export type ParticipationMechanism =
+  | 'Public hearing testimony'
+  | 'Written comment'
+  | 'Advisory Neighborhood Commission resolution'
+  | 'Petition'
+  | 'Ballot measure'
+  | 'Records request'
+  | 'Survey / consultation'
+  | 'Other';
+
+/** How much the mechanism can actually affect the decision (Influence Before Participation). */
+export type InfluenceLevel =
+  | 'Informational'
+  | 'Consultative'
+  | 'Formally considered'
+  | 'Co-decisional'
+  | 'Direct public decision'
+  | 'Unknown';
+
+export interface ParticipationOpportunity {
+  id: string;
+  /** The record this opportunity concerns (e.g. a commitment or problem id). */
+  relatedRecordId: string;
+  relatedRecordType: 'Problem' | 'Institution' | 'Actor' | 'Commitment';
+  decidingInstitutionId: string;
+  mechanism: ParticipationMechanism;
+  influenceLevel: InfluenceLevel;
+  opensOn?: string;
+  closesOn?: string;
+  howToParticipate: string;
+  sourceEvidenceId: string;
+  dataStatus: DataStatus;
+  isDemoData: boolean;
+}
+
+export interface InstitutionalResponse {
+  id: string;
+  opportunityId: string;
+  /** Approximate volume of public input received, if published. */
+  inputVolume?: string;
+  /** Did the institution publish a response to public input? */
+  responsePublished: boolean;
+  responseSummary?: string;
+  /** Did the final decision change after public input? Unknown is valid. */
+  decisionChanged: 'Yes' | 'Partially' | 'No' | 'Unknown';
+  changeDescription?: string;
+  evidenceIds: string[];
+  epistemicStatus: EpistemicStatus;
+  dataStatus: DataStatus;
+  isDemoData: boolean;
+}

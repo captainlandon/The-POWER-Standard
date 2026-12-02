@@ -4,6 +4,15 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import {
+  AiAuditLog,
+  requireAiToken,
+  rateLimit,
+  securityHeaders,
+  sha256,
+  type AiProvenance,
+} from './src/server/hardening';
+import { CorrectionsStore, validateCorrection } from './src/server/corrections';
 
 dotenv.config();
 
@@ -15,7 +24,25 @@ const portArgIndex = process.argv.indexOf('--port');
 const cliPort = portArgIndex >= 0 ? Number(process.argv[portArgIndex + 1]) : NaN;
 const port = Number.isFinite(cliPort) ? cliPort : Number(process.env.PORT || 3000);
 
-app.use(express.json({ limit: '10mb' }));
+// Behind a proxy/load balancer (e.g. Cloud Run), trust the first hop so rate limits key on the real client IP.
+if (process.env.TRUST_PROXY !== 'false') app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(securityHeaders);
+// Requests are small JSON documents; 256 KB is ample and limits abuse (was 10 MB).
+app.use(express.json({ limit: process.env.API_JSON_LIMIT || '256kb' }));
+
+const intEnv = (name: string, fallback: number) => {
+  const n = Number(process.env[name]);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+};
+
+// General API limit, plus a much tighter limit on AI endpoints (they cost money per call).
+app.use('/api', rateLimit({ windowMs: 60_000, max: intEnv('API_RATE_LIMIT_PER_MIN', 120) }));
+app.use(
+  '/api/ai',
+  requireAiToken(process.env.POWER_AI_ACCESS_TOKEN || undefined),
+  rateLimit({ windowMs: 60_000, max: intEnv('AI_RATE_LIMIT_PER_MIN', 10) }),
+);
 
 // Shared Gemini client utility on the server.
 // The API key is read only from the server environment and is never embedded in client code.
@@ -33,12 +60,20 @@ if (apiKey) {
 }
 
 // Helper to query Gemini with system instruction.
-async function queryGemini(systemInstruction: string, prompt: string): Promise<string> {
+// Pin a specific model with GEMINI_MODEL for reproducible results. Either way, the exact
+// model version the provider reports is recorded in each response's provenance.
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+if (!process.env.GEMINI_MODEL) {
+  console.warn('GEMINI_MODEL is not set; using floating alias "gemini-flash-latest". Pin a model version for reproducible AI output.');
+}
+const aiAudit = new AiAuditLog(process.env.AI_AUDIT_LOG_PATH || path.resolve(__dirname, 'var', 'ai-audit.jsonl'));
+
+async function queryGemini(systemInstruction: string, prompt: string): Promise<{ text: string; modelVersion?: string }> {
   if (!ai || !apiKey) {
     throw new Error('GEMINI_API_KEY_UNAVAILABLE');
   }
   const response = await ai.models.generateContent({
-    model: 'gemini-flash-latest',
+    model: GEMINI_MODEL,
     contents: prompt,
     config: {
       systemInstruction,
@@ -46,7 +81,36 @@ async function queryGemini(systemInstruction: string, prompt: string): Promise<s
       responseMimeType: 'application/json',
     },
   });
-  return response.text?.trim() || '';
+  return { text: response.text?.trim() || '', modelVersion: (response as { modelVersion?: string }).modelVersion };
+}
+
+/**
+ * Run an AI analysis and record its provenance. On failure the provenance is
+ * recorded as a fallback and the error is re-thrown so the caller's
+ * rules-engine fallback runs.
+ */
+async function runAi(
+  endpoint: string,
+  systemInstruction: string,
+  userPrompt: string,
+): Promise<{ parsed: unknown; provenance: AiProvenance }> {
+  const base = {
+    endpoint,
+    modelRequested: GEMINI_MODEL,
+    promptSha256: sha256(systemInstruction),
+    inputSha256: sha256(userPrompt),
+    at: new Date().toISOString(),
+  };
+  try {
+    const { text, modelVersion } = await queryGemini(systemInstruction, userPrompt);
+    const parsed = JSON.parse(text);
+    const provenance: AiProvenance = { ...base, modelVersion, outputSha256: sha256(text), outcome: 'model' };
+    aiAudit.record(provenance);
+    return { parsed, provenance };
+  } catch (err) {
+    aiAudit.record({ ...base, outcome: 'fallback' });
+    throw err;
+  }
 }
 
 /* =========================================================================
@@ -60,6 +124,8 @@ app.get('/api/health', (_req, res) => {
     status: 'ok',
     service: 'The POWER Standard API v2.0',
     geminiConfigured: !!apiKey,
+    geminiModel: GEMINI_MODEL,
+    aiAccessTokenRequired: !!process.env.POWER_AI_ACCESS_TOKEN,
     timestamp: new Date().toISOString(),
   });
 });
@@ -243,9 +309,8 @@ Independent Audit Commitment: ${plan.auditPlan || 'None'}
 `;
 
   try {
-    const rawJson = await queryGemini(systemInstruction, userPrompt);
-    const parsed = JSON.parse(rawJson);
-    res.json({ success: true, audit: parsed, source: 'gemini-flash-latest' });
+    const { parsed, provenance } = await runAi('audit-plan', systemInstruction, userPrompt);
+    res.json({ success: true, audit: parsed, source: provenance.modelVersion || provenance.modelRequested, provenance });
   } catch (err) {
     console.warn('Gemini plan review fallback triggered:', (err as Error).message);
 
@@ -345,9 +410,8 @@ Source: ${sourceName || 'Unknown'} (${publisher || 'Unknown Publisher'})
 Context: ${context || 'Public official statement / policy announcement'}`;
 
   try {
-    const rawJson = await queryGemini(systemInstruction, userPrompt);
-    const parsed = JSON.parse(rawJson);
-    res.json({ success: true, analysis: parsed, source: 'gemini-flash-latest' });
+    const { parsed, provenance } = await runAi('analyze-evidence', systemInstruction, userPrompt);
+    res.json({ success: true, analysis: parsed, source: provenance.modelVersion || provenance.modelRequested, provenance });
   } catch (err) {
     console.warn('Gemini evidence analysis fallback:', (err as Error).message);
     res.json({
@@ -409,9 +473,8 @@ Issue: "${issueDescription || 'Affordable housing production and rent regulation
 Jurisdiction: "${jurisdiction}"`;
 
   try {
-    const rawJson = await queryGemini(systemInstruction, userPrompt);
-    const parsed = JSON.parse(rawJson);
-    res.json({ success: true, authorityMapping: parsed, source: 'gemini-flash-latest' });
+    const { parsed, provenance } = await runAi('discover-authority', systemInstruction, userPrompt);
+    res.json({ success: true, authorityMapping: parsed, source: provenance.modelVersion || provenance.modelRequested, provenance });
   } catch (err) {
     console.warn('Gemini authority discovery fallback:', (err as Error).message);
     res.json({
@@ -486,9 +549,8 @@ Proposal A: ${JSON.stringify(proposalA || 'Approach A')}
 Proposal B: ${JSON.stringify(proposalB || 'Approach B')}`;
 
   try {
-    const rawJson = await queryGemini(systemInstruction, userPrompt);
-    const parsed = JSON.parse(rawJson);
-    res.json({ success: true, comparison: parsed, source: 'gemini-flash-latest' });
+    const { parsed, provenance } = await runAi('simulate-tradeoffs', systemInstruction, userPrompt);
+    res.json({ success: true, comparison: parsed, source: provenance.modelVersion || provenance.modelRequested, provenance });
   } catch (err) {
     console.warn('Gemini tradeoff simulation fallback:', (err as Error).message);
     res.json({
@@ -552,9 +614,8 @@ Disclosed Contributions / Lobbying: ${contributions || 'No verified record suppl
 Legislative / Procurement Action: ${legislativeAction || 'No verified action supplied'}`;
 
   try {
-    const rawJson = await queryGemini(systemInstruction, userPrompt);
-    const parsed = JSON.parse(rawJson);
-    res.json({ success: true, examination: parsed, source: 'gemini-flash-latest' });
+    const { parsed, provenance } = await runAi('examine-influence', systemInstruction, userPrompt);
+    res.json({ success: true, examination: parsed, source: provenance.modelVersion || provenance.modelRequested, provenance });
   } catch (err) {
     console.warn('Gemini ethics examination fallback:', (err as Error).message);
     res.json({
@@ -580,6 +641,43 @@ Legislative / Procurement Action: ${legislativeAction || 'No verified action sup
       source: 'power-standard-rules-engine-fallback',
     });
   }
+});
+
+/* =========================================================================
+   Corrections review queue
+   Interim append-only, hash-chained storage until the versioned record store
+   (ROADMAP Phase B). Submitter email is never returned publicly.
+   ========================================================================= */
+
+const corrections = new CorrectionsStore(
+  process.env.CORRECTIONS_PATH || path.resolve(__dirname, 'var', 'corrections.jsonl'),
+);
+const correctionsLimit = rateLimit({ windowMs: 60 * 60_000, max: intEnv('CORRECTIONS_PER_HOUR', 20) });
+
+app.post('/api/corrections', correctionsLimit, (req, res) => {
+  const v = validateCorrection(req.body);
+  if (!v.ok) return res.status(400).json({ error: 'invalid_correction', message: v.error });
+  const stored = corrections.add(v.value);
+  const { submitterEmail: _e, prevHash: _p, hash: _h, ...pub } = stored;
+  res.status(201).json({ correction: pub, message: 'Received. Corrections are reviewed against primary sources before any record changes.' });
+});
+
+app.get('/api/corrections', (_req, res) => {
+  res.json({ integrity: corrections.verify(), items: corrections.listPublic() });
+});
+
+// Unknown API routes return JSON 404 instead of the app shell.
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'not_found' });
+});
+
+// API errors (oversized or malformed bodies, unexpected failures) return JSON without internals.
+app.use('/api', (err: { status?: number; type?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const status = err?.status && err.status >= 400 && err.status < 600 ? err.status : 500;
+  if (status >= 500) console.error('API error:', err);
+  res.status(status).json({
+    error: status === 413 ? 'payload_too_large' : status === 400 ? 'bad_request' : 'server_error',
+  });
 });
 
 /* =========================================================================

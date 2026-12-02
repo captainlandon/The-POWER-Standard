@@ -36,12 +36,26 @@ Resources
   ↓
 Implementation
   ↓
-Outcome
+Outcomes
   ↓
-Evidence
+Participation
+
+══ Evidence & correction layer: under every link ══
 ```
 
 The goal is not to tell users what political conclusion to reach. The goal is to make the underlying record easier to inspect, understand, compare, and challenge.
+
+## POWER as the civic hub
+
+POWER is designed to be the **civic hub**: the shared public record that residents, officials, journalists, nonprofits, researchers, and allied civic tools all point to. Its guarantees:
+
+- **Permanent addresses.** Every record has a URL (`/commitments/:id`, `/institutions/:id`, `/people/:id`, `/problems/:id`, `/evidence/:id`).
+- **Global IDs.** `power:<type>:<id>` lets other tools (Civic Ledger Core, Standing, Panoptica, Prism, the Witness Ledger, Disco) refer to POWER records unambiguously.
+- **Honest citation.** One-click citations always state the record's data status, so demonstration material cannot be cited as verified fact.
+- **Kept corrections.** Corrections go to an append-only, hash-chained review queue.
+- **Auditable AI.** Every AI-assisted analysis records the model version, prompt hash, and input/output hashes.
+
+POWER receives only the public, neutral view of allied tools' work. Litigation strategy, privileged material, and Tribal sovereign data stay with those tools. See **[docs/HUB.md](./docs/HUB.md)** for the hub definition, spokes, and interop plan.
 
 ## Core principles
 
@@ -141,6 +155,16 @@ POWER is under active development and validation. The current work includes:
 - documenting contributor workflows and a public roadmap.
 
 This repository should be treated as a developing project rather than a finished public authority or production data service.
+
+Hub foundation (Phase A) is in place: permalinks, global IDs, citations, API hardening, AI provenance, and a persisted corrections queue. Next are a versioned record store, accounts and official verification, live ingestion, and interop events. See [CHANGELOG.md](./CHANGELOG.md) and [docs/HUB.md](./docs/HUB.md).
+
+## Data license
+
+Code is MIT-licensed. Civic records are proposed for **CC BY 4.0**, pending maintainer approval. See [DATA_LICENSE.md](./DATA_LICENSE.md).
+
+## Configuration
+
+See `.env.example`. Before any public deployment, set `POWER_AI_ACCESS_TOKEN` (AI endpoints require it when set) and `GEMINI_MODEL` (pin an exact model version), and point `CORRECTIONS_PATH` / `AI_AUDIT_LOG_PATH` at persistent storage.
 
 ## Public website
 

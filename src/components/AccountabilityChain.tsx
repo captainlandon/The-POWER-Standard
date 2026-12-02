@@ -8,7 +8,9 @@ import {
   BarChart3, 
   ShieldCheck,
   ChevronRight,
-  Info
+  Info,
+  UserRound,
+  Users
 } from 'lucide-react';
 
 export const AccountabilityChain: React.FC = () => {
@@ -24,52 +26,60 @@ export const AccountabilityChain: React.FC = () => {
       example: 'Housing affordability in DC: 46.8% of renters burdened; baseline tracked by U.S. Census Bureau ACS.'
     },
     {
-      label: 'Power',
-      sub: 'Constitutional Authority',
+      label: 'Authority',
+      sub: 'Constitutional & Statutory Power',
       icon: <Scale className="w-4 h-4" />,
       rule: 'Principle 2: Authority Before Blame',
       detail: 'Clearly distinguish what an office legally controls under the Constitution, Home Rule Charter, or statute from what it cannot control. Never attribute responsibility to an office lacking statutory authority.',
       example: 'The Mayor directs the police department and municipal streets, but adult felony prosecutions are constitutionally assigned to the federal U.S. Attorney.'
     },
     {
-      label: 'Plan',
-      sub: 'The Policy Covenant',
+      label: 'Public actor',
+      sub: 'Who Holds the Office',
+      icon: <UserRound className="w-4 h-4" />,
+      rule: 'Principle 3: Name the Accountable Actor',
+      detail: 'Identify the specific office-holder, agency head, or body that exercises the authority in question, and for what term. Responsibility attaches to the actor who actually holds the power, not to whoever is most visible.',
+      example: 'The Mayor of the District of Columbia directs executive agencies such as DHCD; the D.C. Council holds legislative and appropriation authority.'
+    },
+    {
+      label: 'Commitment',
+      sub: 'The Plan or Promise',
       icon: <FileText className="w-4 h-4" />,
-      rule: 'Principle 3: Written Plan vs. Rhetoric',
+      rule: 'Principle 4: Written Plan vs. Rhetoric',
       detail: 'Document the precise public plan, statute, or executive commitment made to voters without partisan grading. Distinguish broad campaign aspirations from concrete legislative drafts.',
       example: 'Commitment to deliver 36,000 housing units by 2025 classified as a quantified municipal target with statutory milestones.'
     },
     {
-      label: 'Money',
+      label: 'Resources',
       sub: 'The Public Treasury',
       icon: <DollarSign className="w-4 h-4" />,
-      rule: 'Principle 4: Appropriations ≠ Cash Disbursed',
+      rule: 'Principle 5: Appropriations ≠ Cash Disbursed',
       detail: 'Disentangle proposed budget requests from legislative appropriations, agency obligations, and actual disbursements drawn from the public treasury.',
       example: 'Mayor proposed $200M for Housing Production Trust Fund; Council appropriated $250M; audited disbursements totaled $238M.'
     },
     {
-      label: 'Action',
+      label: 'Implementation',
       sub: 'Administrative Execution',
       icon: <CheckCircle2 className="w-4 h-4" />,
-      rule: 'Principle 5: Documented Institutional Steps',
+      rule: 'Principle 6: Documented Institutional Steps',
       detail: 'Track verifiable institutional milestones: legislation introduced and enacted, executive orders signed, regulations promulgated, RFPs awarded, and public hearings held.',
       example: 'D.C. Council enacted Secure DC Omnibus (D.C. Act 25-410) 12-1; published in D.C. Register March 2024.'
     },
     {
-      label: 'Result',
+      label: 'Outcomes',
       sub: 'Measured Community Outcome',
       icon: <BarChart3 className="w-4 h-4" />,
-      rule: 'Principle 6: Correlation ≠ Policy Causation',
+      rule: 'Principle 7: Correlation ≠ Policy Causation',
       detail: 'An indicator improving or declining after an enacted law does not automatically prove policy causation. POWER publishes outcome data alongside explicit macroeconomic caveats.',
       example: 'Violent crime decreased 28% in 2024; POWER notes regional and national crime shifts occurred across jurisdictions without identical municipal legislation.'
     },
     {
-      label: 'Evidence',
-      sub: 'Primary Public Provenance',
-      icon: <ShieldCheck className="w-4 h-4" />,
-      rule: 'Principle 7: Sovereign Citizen Auditability',
-      detail: 'Every factual assertion links directly to primary government records, audits, or datasets. When evidence is contested or missing, POWER records it as "Unknown" rather than speculating.',
-      example: 'Direct links to D.C. Auditor reports, Annual Comprehensive Financial Reports (ACFR), and official municipal gazettes.'
+      label: 'Participation',
+      sub: 'Where the Public Enters',
+      icon: <Users className="w-4 h-4" />,
+      rule: 'Principle 8: Influence Before Participation',
+      detail: 'Show what remains open to public influence, which mechanisms exist (testimony, comment, petition, vote, records request), who decides, and what happened after people took part. Participation without feedback is not accountability.',
+      example: 'Council hearing on the housing budget: written testimony accepted until the record closes; POWER records the hearing, the testimony volume, and whether the final appropriation changed.'
     }
   ];
 
@@ -93,7 +103,7 @@ export const AccountabilityChain: React.FC = () => {
       </div>
 
       {/* Progress / Step navigation buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-6">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-6">
         {steps.map((s, idx) => {
           const isActive = activeStep === idx;
           return (
@@ -124,6 +134,16 @@ export const AccountabilityChain: React.FC = () => {
         })}
       </div>
 
+      {/* Evidence & correction: a layer under every link, not a final step */}
+      <div className="mb-6 flex items-start gap-2 rounded-lg border border-dashed border-[#2457A7]/40 bg-[#2457A7]/5 px-4 py-3 text-xs text-[#17202A]">
+        <ShieldCheck className="w-4 h-4 text-[#2457A7] shrink-0 mt-0.5" aria-hidden />
+        <p>
+          <span className="font-mono font-bold uppercase text-[#0A1D3B]">Evidence &amp; correction layer — applies to every link.</span>{' '}
+          Every factual assertion at every stage links to primary records, states what each source does and does not establish,
+          and can be challenged. When evidence is contested or missing, POWER records it as “Unknown” rather than speculating.
+        </p>
+      </div>
+
       {/* Step Detail Card */}
       <div className="bg-[#FAF7F0] border border-stone-200 rounded-lg p-5">
         <div className="flex items-start justify-between gap-4 flex-wrap mb-2">
@@ -131,7 +151,7 @@ export const AccountabilityChain: React.FC = () => {
             <span className="bg-[#0A1D3B] text-[#FAF7F0] text-xs font-mono font-bold px-2 py-0.5 rounded border border-[#B38A3E]/40">
               {steps[activeStep].rule}
             </span>
-            <span className="text-xs text-[#596273] font-mono">Stage {activeStep + 1} of 7</span>
+            <span className="text-xs text-[#596273] font-mono">Stage {activeStep + 1} of {steps.length}</span>
           </div>
           <div className="flex items-center gap-1">
             <button
