@@ -43,7 +43,7 @@ export const PublicCaseView: React.FC<PublicCaseViewProps> = ({ onNavigate, onOp
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <header className="border-b border-stone-200 pb-6 space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-wider">
-          <span className="px-2.5 py-1 rounded bg-emerald-100 text-emerald-900 border border-emerald-300">Verified real-world case</span>
+          <span className="px-2.5 py-1 rounded bg-emerald-100 text-emerald-900 border border-emerald-300">Real-world reference case</span>
           <span className="px-2.5 py-1 rounded bg-blue-100 text-blue-900 border border-blue-300">POWER-Compiled</span>
           <span className="text-slate-500">Last reviewed November 3, 2026</span>
         </div>

@@ -112,7 +112,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onNavigate, onOpenEvid
           Compare Public Policies & Records Side-by-Side
         </h1>
         <p className="text-sm text-[#596273] max-w-3xl mt-2 leading-relaxed font-sans">
-          In a constitutional republic, sovereign citizens inspect policy tradeoffs, statutory feasibility, and budgetary realism. In strict accordance with The POWER Standard, this tool never computes partisan grades, assigns editorial winner badges, or tells the voter whom to support.
+          In a constitutional republic, residents and citizens inspect policy tradeoffs, statutory feasibility, and budgetary realism. In strict accordance with The POWER Standard, this tool never computes partisan grades, assigns editorial winner badges, or tells the voter whom to support.
         </p>
       </div>
 
@@ -121,7 +121,7 @@ export const CompareView: React.FC<CompareViewProps> = ({ onNavigate, onOpenEvid
         <Scale className="w-5 h-5 text-[#0A1D3B] shrink-0 mt-0.5" />
         <div>
           <strong className="text-[#0A1D3B] font-mono uppercase text-[11px] block mb-0.5 tracking-wide">
-            The Sovereign Citizen Guarantee (Strict Non-Ranking Standard):
+            The Non-Ranking Guarantee:
           </strong>
           <p className="leading-relaxed">
             POWER organizes objective empirical dimensions: statutory authority, plan specificity, resource breakdowns, and longitudinal outcomes. We never rank or endorse candidates. The voter is the sovereign auditor.

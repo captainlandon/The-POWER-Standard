@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { CIVIC_WIRE_FEED, POLITICAL_PARTIES, CIVIC_ACTION_ITEMS } from '../data/ecosystemData';
 import { CivicWireItem, PoliticalParty, CivicActionItem } from '../types/power';
 import { SimulatedRecordNotice, EpistemicBadge } from '../components/Badge';
+import { SPECTRUM_CATEGORY_LIST, SPECTRUM_OUTLETS, SPECTRUM_EXAMPLE } from '../data/sourceSpectrum';
+// @ts-ignore -- plain ESM module shared with node:test
+import { buildCoverageMap } from '../lib/sourceSpectrum.mjs';
 import { 
   Radio, 
   BookOpen, 
@@ -27,7 +30,12 @@ export const CivicWireAndPartiesView: React.FC<CivicWireAndPartiesViewProps> = (
   onNavigate,
   onOpenEvidence
 }) => {
-  const [activeTab, setActiveTab] = useState<'wire' | 'parties' | 'action'>('wire');
+  const [activeTab, setActiveTab] = useState<'wire' | 'spectrum' | 'parties' | 'action'>('wire');
+  const spectrumMap = buildCoverageMap({
+    issue: SPECTRUM_EXAMPLE.issue,
+    outlets: SPECTRUM_OUTLETS,
+    coverage: SPECTRUM_EXAMPLE.coverage,
+  });
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -62,6 +70,17 @@ export const CivicWireAndPartiesView: React.FC<CivicWireAndPartiesViewProps> = (
           }`}
         >
           Civic Wire Feed ({CIVIC_WIRE_FEED.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('spectrum')}
+          className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+            activeTab === 'spectrum'
+              ? 'bg-slate-900 text-white shadow-xs'
+              : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'
+          }`}
+        >
+          Source Spectrum ({SPECTRUM_OUTLETS.length})
         </button>
         <button
           type="button"
@@ -153,6 +172,83 @@ export const CivicWireAndPartiesView: React.FC<CivicWireAndPartiesViewProps> = (
       )}
 
       {/* TAB 2: PARTY ARCHIVE */}
+      {/* TAB: SOURCE SPECTRUM */}
+      {activeTab === 'spectrum' && (
+        <div className="space-y-6">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 flex items-start gap-3">
+            <Compass className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+            <div>
+              <strong className="text-slate-900 font-bold block mb-0.5">Source Spectrum (Research concept):</strong>
+              Shows who covered a public issue, how, and who did not. Primary records anchor every issue; news coverage is context. Outlets are described by type, funding and ownership. They are never scored or ranked. A claim that appears in coverage is marked as reported, not established.
+            </div>
+          </div>
+
+          <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h3 className="text-lg font-serif font-bold text-slate-900">{spectrumMap.issue.title}</h3>
+              <span className="font-mono text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded">
+                {spectrumMap.publicationStatus}
+              </span>
+            </div>
+            <p className="text-xs text-slate-600">{SPECTRUM_EXAMPLE.note}</p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {spectrumMap.categories.map((c: any) => (
+                <div
+                  key={c.id}
+                  className={`rounded-lg border p-3 text-xs ${c.gap ? 'border-dashed border-slate-300 bg-slate-50' : 'border-emerald-200 bg-emerald-50'}`}
+                >
+                  <div className="font-bold text-slate-900">{c.label}</div>
+                  <div className="text-slate-600 mt-0.5">{c.question}</div>
+                  {c.gap ? (
+                    <div className="mt-2 font-mono text-[10px] text-slate-500">Gap: no coverage collected</div>
+                  ) : (
+                    <ul className="mt-2 space-y-1">
+                      {c.items.map((i: any) => (
+                        <li key={i.url}>
+                          <a href={i.url} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-900 inline-flex items-center gap-1">
+                            {i.headline ?? i.outlet.name} <ExternalLink className="w-3 h-3" />
+                          </a>
+                          <span className="text-slate-500"> · {i.outlet.name} · {i.date}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+            <h3 className="text-base font-serif font-bold text-slate-900">Starter outlet catalog</h3>
+            <p className="text-xs text-slate-600">Descriptions only, pending steward review. State-funded outlets are labelled so readers can weigh framing.</p>
+            {SPECTRUM_CATEGORY_LIST.map(cat => {
+              const outlets = SPECTRUM_OUTLETS.filter(o => o.category === cat.id);
+              if (!outlets.length) return null;
+              return (
+                <div key={cat.id} className="text-xs">
+                  <div className="font-bold text-slate-800 mb-1">{cat.label}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {outlets.map(o => (
+                      <a
+                        key={o.id}
+                        href={o.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="border border-slate-200 rounded px-2 py-1 hover:bg-slate-50"
+                        title={o.classificationStatus}
+                      >
+                        <span className="font-semibold text-slate-900">{o.name}</span>
+                        <span className="text-slate-500"> · {o.funding}{o.fundingNote ? ` — ${o.fundingNote}` : ''}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+        </div>
+      )}
+
       {activeTab === 'parties' && (
         <div className="space-y-6">
           {/* Political Symbol Policy Notice (Business Plan v2.0 - Page 16) */}

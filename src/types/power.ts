@@ -80,6 +80,10 @@ export interface EvidenceItem {
   doesNotEstablish: string[];
   epistemicStatus: EpistemicStatus;
   methodologyNote?: string;
+  /** Precise location within the source (page, table, section). */
+  locator?: string;
+  /** When POWER retrieved the source. */
+  retrievedAt?: string;
   dataStatus: DataStatus;
   isDemoData: boolean;
 }
@@ -287,10 +291,71 @@ export interface Commitment {
   mandateStatus?: 'Campaign Proposal' | 'Active Mandate' | 'Council Stalled' | 'Enacted & Funded' | 'Vetoed / Blocked';
 }
 
+/**
+ * How a plan or mandate record entered POWER. Every status follows the same
+ * evidence rules. Silence carries no adverse inference, and outreach attempts
+ * belong in method notes, never in a status label.
+ */
 export type ParticipationStatus = 
-  | 'Candidate-Submitted' 
-  | 'Office-Verified' 
-  | 'POWER-Compiled';
+  | 'Candidate-Submitted'   // the author submitted the plan directly
+  | 'Office-Attested'       // the office confirmed POWER's representation (not a POWER verification of its claims)
+  | 'POWER-Compiled'        // compiled from public evidence, with clear attribution
+  | 'Disputed';             // the actor disputes POWER's representation
+
+/**
+ * Participation Mark: signals only that a public actor voluntarily opted into
+ * POWER and shares information through it. It is not an endorsement, ranking
+ * or certification. Nonparticipants receive no badge, positive or negative.
+ */
+export interface ParticipationMark {
+  actorId: string;
+  officeTermId: string;
+  optedInAt: string;            // disclosed date
+  scope: 'plans' | 'mandate' | 'all';
+  revokedAt?: string;           // shown when present, never penalized
+  disclosureUrl: string;
+}
+
+/** Links a certified result and an archived campaign plan to a governing record. */
+export interface MandateTransition {
+  campaignPlanId: string;
+  planVersion: string;
+  certifiedResultSource: string;
+  officeTermId: string;
+  proposedAt: string;
+  officialResponse?: 'confirmed' | 'amended' | 'disputed';
+  respondedAt?: string;
+  compiledByPower: boolean;     // true when the official has not opted in; no adverse inference
+}
+
+/** Published versions are never silently rewritten. */
+export interface RecordVersion {
+  recordId: string;
+  version: string;
+  publishedAt: string;
+  changeNote: string;
+  supersedes?: string;
+}
+
+/** A reasoned outcome for a correction, tied to the version it targeted. */
+export interface CorrectionDecision {
+  correctionId: string;
+  targetVersion: string;
+  disposition: 'accepted' | 'partly accepted' | 'declined';
+  reasoning: string;
+  decidedBy: string;
+  decidedAt: string;
+  resultingVersion?: string;
+}
+
+/** Fiscal stages are separate events. One never stands in for another. */
+export type FiscalStage =
+  | 'Proposed'
+  | 'Authorized'
+  | 'Appropriated'
+  | 'Obligated'
+  | 'Expended'
+  | 'Delivered';
 
 export type FlourishingDomainName =
   | 'Material security'
