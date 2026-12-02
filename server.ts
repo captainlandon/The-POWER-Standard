@@ -15,7 +15,39 @@ const portArgIndex = process.argv.indexOf('--port');
 const cliPort = portArgIndex >= 0 ? Number(process.argv[portArgIndex + 1]) : NaN;
 const port = Number.isFinite(cliPort) ? cliPort : Number(process.env.PORT || 3000);
 
-app.use(express.json({ limit: '10mb' }));
+app.disable('x-powered-by');
+app.use(express.json({ limit: '1mb' }));
+
+// Baseline security headers (no external dependency).
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
+// In-memory rate limit for AI endpoints: protects the model quota and cost.
+// Single-instance only; a shared store is required before horizontal scaling.
+const AI_WINDOW_MS = 60_000;
+const AI_MAX_PER_WINDOW = Number(process.env.AI_RATE_LIMIT_PER_MINUTE || 10);
+const aiHits = new Map<string, { count: number; windowStart: number }>();
+app.use('/api/ai', (req, res, next) => {
+  const key = req.ip || 'unknown';
+  const now = Date.now();
+  const entry = aiHits.get(key);
+  if (!entry || now - entry.windowStart > AI_WINDOW_MS) {
+    aiHits.set(key, { count: 1, windowStart: now });
+    if (aiHits.size > 10_000) aiHits.clear();
+    return next();
+  }
+  entry.count += 1;
+  if (entry.count > AI_MAX_PER_WINDOW) {
+    res.setHeader('Retry-After', String(Math.ceil((entry.windowStart + AI_WINDOW_MS - now) / 1000)));
+    return res.status(429).json({ success: false, error: 'Too many requests. Please wait a minute and try again.' });
+  }
+  next();
+});
 
 // Shared Gemini client utility on the server.
 // The API key is read only from the server environment and is never embedded in client code.

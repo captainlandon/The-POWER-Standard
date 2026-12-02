@@ -12,7 +12,7 @@
     "lint": "tsc --noEmit",
     "audit:public-release": "node scripts/public-release-audit.mjs",
     "check": "npm run lint && npm run audit:public-release && npm run test:evidence && npm run build",
-    "test:evidence": "node --test tests/evidenceDraft.test.mjs tests/sourceSpectrum.test.mjs"
+    "test:evidence": "node --test tests/evidenceDraft.test.mjs tests/sourceSpectrum.test.mjs tests/hardening.test.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

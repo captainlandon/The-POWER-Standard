@@ -64,6 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   // Secondary Modules organized cleanly under "Explore" (Section 7)
   const secondaryModules = [
+    { id: 'case-baaja', label: 'BAAJA Federal Case', desc: 'H.R. 2347: what the permitting law requires, by when, and who covered it', icon: Scale },
     { id: 'power-learn', label: 'POWER Learn Hub', desc: 'How Democracy Works, My Civic Context & Action guide', icon: Landmark },
     { id: 'plan-builder', label: 'Plan Builder', desc: 'Guided document standard for candidates & officials', icon: Compass },
     { id: 'compare', label: 'Compare Records', desc: 'Nonpartisan side-by-side policy tradeoff stress-test', icon: Scale },
