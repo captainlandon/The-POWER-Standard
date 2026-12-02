@@ -70,3 +70,7 @@ Promise, appropriation, expenditure, implementation and outcome are separate eve
 ## DC housing figures
 
 Describe them as reported, with dates: 36,216 total homes reported July 2024. The affordable target was reported as reached in February 2026, after the 2025 date. Independent reproduction remains open.
+
+## Source Spectrum
+
+The view of an issue across nine source categories, from primary records to stakeholder statements. Outlets are **described** (category, funding, ownership), never rated. Uncovered categories are shown as **gaps**. A claim found in coverage is **reported, not established**. Maturity: Research concept. Method: `docs/sources/SOURCE_SPECTRUM.md`.
