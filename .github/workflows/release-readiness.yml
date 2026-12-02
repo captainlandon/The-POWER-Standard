@@ -27,6 +27,9 @@ jobs:
       - name: Type-check
         run: npm run lint
 
+      - name: Unit tests
+        run: npm test
+
       - name: Public-release audit
         run: npm run audit:public-release
 

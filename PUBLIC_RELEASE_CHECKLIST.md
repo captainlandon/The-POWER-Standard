@@ -56,11 +56,11 @@ Making the **source repository public** does not itself expose the Gemini key. D
 
 Before deploying AI endpoints as a production public service:
 
-- [ ] Add rate limiting.
-- [ ] Add abuse/request-size controls appropriate to production.
-- [ ] Decide whether authentication or quotas are needed for AI endpoints.
-- [ ] Avoid returning internal stack traces or sensitive configuration.
-- [ ] Configure production logging and monitoring.
+- [x] Add rate limiting. (General API, AI endpoints, and corrections; in-memory per instance. Add a shared or platform limiter for multi-instance deployments.)
+- [x] Add abuse/request-size controls appropriate to production. (JSON limit 256 KB; per-IP limits.)
+- [x] Decide whether authentication or quotas are needed for AI endpoints. (Optional `POWER_AI_ACCESS_TOKEN` plus per-IP quota; token required before public launch.)
+- [x] Avoid returning internal stack traces or sensitive configuration. (JSON error handler for `/api`; AI failures fall back without internals.)
+- [ ] Configure production logging and monitoring. (Partial: AI provenance log at `AI_AUDIT_LOG_PATH`; platform monitoring still needed.)
 - [ ] Establish a process for dependency/security updates.
 
 These are **production-deployment requirements**, not blockers to publishing the source repository as an explicitly non-production prototype.

@@ -398,7 +398,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenEvidence }
           <section className="bg-white p-6 rounded-2xl border-2 border-stone-200 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-stone-200 pb-2">
               <span className="text-xs font-mono font-bold text-[#0A1D3B] uppercase tracking-wider">
-                The 7-Stage Chain of Self-Governance
+                The 8-Link Chain of Self-Governance
               </span>
               <span className="text-[11px] font-mono text-[#596273]">
                 Click Any Node to Open Specific Instrument
